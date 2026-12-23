@@ -51,8 +51,14 @@ export const sendChatMessage = asyncHandler(async (req, res) => {
   const meeting = await findMeetingByRoomId(req.params.roomId);
   await ensureChatAccess(meeting, req.user._id);
 
-  if (meeting.status === 'ended') {
-    throw new ApiError(410, 'Cannot send messages to an ended meeting.', 'MEETING_ENDED');
+  if (meeting.status === 'ended' || meeting.status === 'cancelled') {
+    throw new ApiError(
+      410,
+      meeting.status === 'cancelled'
+        ? 'Cannot send messages to a cancelled meeting.'
+        : 'Cannot send messages to an ended meeting.',
+      meeting.status === 'cancelled' ? 'MEETING_CANCELLED' : 'MEETING_ENDED'
+    );
   }
 
   const { isValid, error, content } = validateMessageInput(req.body || {});

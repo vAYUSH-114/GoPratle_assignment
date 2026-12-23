@@ -40,6 +40,11 @@ export const meetingService = {
     }
   },
 
+  async cancelMeeting(roomId) {
+    const { data } = await api.post(`/meetings/${encodeURIComponent(roomId)}/cancel`);
+    return data.data.meeting;
+  },
+
   async endMeeting(roomId) {
     const { data } = await api.post(`/meetings/${encodeURIComponent(roomId)}/end`);
     return data.data.meeting;

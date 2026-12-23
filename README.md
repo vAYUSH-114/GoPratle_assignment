@@ -231,6 +231,7 @@ All responses use a consistent JSON envelope:
 - `GET /api/meetings/:roomId` — Get meeting details and current active participant count.
 - `POST /api/meetings/:roomId/join` — Validate capacity (max 2) and register participant join.
 - `POST /api/meetings/:roomId/leave` — Mark current user as left.
+- `POST /api/meetings/:roomId/cancel` — Host-only: cancel a scheduled meeting before it goes live.
 - `POST /api/meetings/:roomId/end` — Host-only: mark meeting ended, disconnect participants, delete LiveKit room.
 - `POST /api/meetings/:roomId/token` — Verify access & capacity, then issue a LiveKit JWT access token.
 

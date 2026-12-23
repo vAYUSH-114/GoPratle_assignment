@@ -107,7 +107,9 @@ export const getMeetings = asyncHandler(async (req, res) => {
 export const getMeetingByRoomId = asyncHandler(async (req, res) => {
   const meeting = await findMeetingByRoomId(req.params.roomId);
   const activeParticipants =
-    meeting.status === 'ended' ? [] : await reconcileAndGetActiveParticipants(meeting);
+    meeting.status === 'ended' || meeting.status === 'cancelled'
+      ? []
+      : await reconcileAndGetActiveParticipants(meeting);
 
   return sendSuccess(res, 200, 'Meeting details retrieved.', {
     meeting: serializeMeeting(meeting, activeParticipants, req.user._id),
@@ -152,6 +154,48 @@ export const leaveMeeting = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, 200, 'Left meeting successfully.', {
     meeting: serializeMeeting(meeting, remaining, req.user._id),
+  });
+});
+
+export const cancelMeeting = asyncHandler(async (req, res) => {
+  const meeting = await findMeetingByRoomId(req.params.roomId);
+  const hostId = meeting.host?._id?.toString() || meeting.host?.toString();
+
+  if (hostId !== req.user._id.toString()) {
+    throw new ApiError(403, 'Only the meeting host can cancel this meeting.', 'FORBIDDEN');
+  }
+
+  if (meeting.status === 'cancelled') {
+    return sendSuccess(res, 200, 'Meeting is already cancelled.', {
+      meeting: serializeMeeting(meeting, [], req.user._id),
+    });
+  }
+
+  if (meeting.status === 'ended') {
+    throw new ApiError(400, 'Ended meetings cannot be cancelled.', 'INVALID_STATUS');
+  }
+
+  if (meeting.status === 'live') {
+    throw new ApiError(
+      400,
+      'This meeting is already live. Use End Meeting instead.',
+      'MEETING_LIVE'
+    );
+  }
+
+  meeting.status = 'cancelled';
+  meeting.endedAt = new Date();
+  await meeting.save();
+
+  await Participant.updateMany(
+    { meeting: meeting._id, status: 'joined' },
+    { $set: { status: 'left', leftAt: new Date() } }
+  );
+
+  await closeLiveKitRoom(meeting.roomId);
+
+  return sendSuccess(res, 200, 'Meeting cancelled successfully.', {
+    meeting: serializeMeeting(meeting, [], req.user._id),
   });
 });
 

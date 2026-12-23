@@ -16,6 +16,11 @@ const STATUS_CONFIG = {
     classes: 'bg-slate-100 text-slate-600 border-slate-200',
     dot: 'bg-slate-400',
   },
+  cancelled: {
+    label: 'Cancelled',
+    classes: 'bg-red-50 text-red-700 border-red-200',
+    dot: 'bg-red-500',
+  },
 };
 
 export const StatusBadge = ({ status }) => {

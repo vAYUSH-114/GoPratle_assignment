@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  cancelMeeting,
   createMeeting,
   endMeeting,
   getMeetingByRoomId,
@@ -20,6 +21,7 @@ router.get('/', getMeetings);
 router.get('/:roomId', getMeetingByRoomId);
 router.post('/:roomId/join', joinMeeting);
 router.post('/:roomId/leave', leaveMeeting);
+router.post('/:roomId/cancel', cancelMeeting);
 router.post('/:roomId/end', endMeeting);
 router.post('/:roomId/token', getMeetingToken);
 

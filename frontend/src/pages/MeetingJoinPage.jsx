@@ -88,7 +88,7 @@ export const MeetingJoinPage = () => {
     } catch (err) {
       const code = getErrorCode(err);
       const message = getErrorMessage(err, 'Could not join the meeting.');
-      if (code === 'MEETING_ENDED' || code === 'MEETING_FULL') {
+      if (code === 'MEETING_ENDED' || code === 'MEETING_CANCELLED' || code === 'MEETING_FULL') {
         fetchMeeting();
       }
       toast.error(message);
@@ -138,6 +138,7 @@ export const MeetingJoinPage = () => {
   }
 
   const isEnded = meeting.status === 'ended';
+  const isCancelled = meeting.status === 'cancelled';
   const isFull = meeting.isFull;
 
   return (
@@ -260,10 +261,12 @@ export const MeetingJoinPage = () => {
               </div>
             </div>
 
-            {isEnded ? (
+            {isEnded || isCancelled ? (
               <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
                 <p className="text-sm font-medium text-slate-700">
-                  This meeting has already ended.
+                  {isCancelled
+                    ? 'This meeting has been cancelled by the host.'
+                    : 'This meeting has already ended.'}
                 </p>
                 <Link to="/dashboard" className="mt-3 inline-block">
                   <Button variant="secondary" size="sm">

@@ -126,13 +126,15 @@ export const MeetingRoomPage = () => {
             <AlertCircle className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-bold text-slate-900">
-            {error?.code === 'MEETING_ENDED'
-              ? 'Meeting has ended'
-              : error?.code === 'MEETING_FULL'
-                ? 'Meeting is full'
-                : error?.code === 'LIVEKIT_NOT_CONFIGURED'
-                  ? 'Video service not configured'
-                  : 'Unable to join meeting'}
+            {error?.code === 'MEETING_CANCELLED'
+              ? 'Meeting was cancelled'
+              : error?.code === 'MEETING_ENDED'
+                ? 'Meeting has ended'
+                : error?.code === 'MEETING_FULL'
+                  ? 'Meeting is full'
+                  : error?.code === 'LIVEKIT_NOT_CONFIGURED'
+                    ? 'Video service not configured'
+                    : 'Unable to join meeting'}
           </h1>
           <p className="mt-2 text-sm text-slate-600">
             {error?.message || 'An unexpected error occurred while connecting.'}
@@ -144,7 +146,9 @@ export const MeetingRoomPage = () => {
                 Dashboard
               </Button>
             </Link>
-            {error?.code !== 'MEETING_ENDED' && error?.code !== 'MEETING_NOT_FOUND' && (
+            {error?.code !== 'MEETING_ENDED' &&
+              error?.code !== 'MEETING_CANCELLED' &&
+              error?.code !== 'MEETING_NOT_FOUND' && (
               <Button onClick={connectToRoom}>
                 <RefreshCw className="h-4 w-4" />
                 Retry Connection

@@ -121,6 +121,9 @@ export const serializeMeeting = (meeting, activeParticipants = [], currentUserId
 };
 
 export const ensureUserCanJoinMeeting = async (meeting, userId) => {
+  if (meeting.status === 'cancelled') {
+    throw new ApiError(410, 'This meeting has been cancelled by the host.', 'MEETING_CANCELLED');
+  }
   if (meeting.status === 'ended') {
     throw new ApiError(410, 'This meeting has already ended.', 'MEETING_ENDED');
   }

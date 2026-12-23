@@ -29,7 +29,7 @@ const meetingSchema = new mongoose.Schema(
     ],
     status: {
       type: String,
-      enum: ['scheduled', 'live', 'ended'],
+      enum: ['scheduled', 'live', 'ended', 'cancelled'],
       default: 'scheduled',
       index: true,
     },
